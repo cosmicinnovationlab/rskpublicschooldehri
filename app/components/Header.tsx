@@ -41,7 +41,26 @@ export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const [mobileMenuTopHeight, setMobileMenuTopHeight] = useState<number>(88);
   const headerRef = useRef<HTMLElement>(null);
+  const topBarRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const updateTopHeight = () => {
+      if (topBarRef.current) {
+        setMobileMenuTopHeight(topBarRef.current.offsetHeight);
+      }
+    };
+    updateTopHeight();
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('resize', updateTopHeight);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('resize', updateTopHeight);
+    };
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -112,7 +131,7 @@ export default function Header() {
       >
         <div className="container mx-auto px-4">
           {/* Logo and School Name */}
-          <div className="flex items-center justify-between py-3" style={{ borderBottom: `1px solid ${theme.line}` }}>
+          <div ref={topBarRef} className="flex items-center justify-between py-3" style={{ borderBottom: `1px solid ${theme.line}` }}>
             <Link href="/" className="flex items-center gap-3 sm:gap-4 group">
               <div className="relative w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center shrink-0">
                 <Seal size={56} />
@@ -251,13 +270,20 @@ export default function Header() {
 
           {/* Mobile Navigation */}
           {mobileMenuOpen && (
-            <nav className="lg:hidden py-6" style={{ borderTop: `1px solid ${theme.line}` }}>
+            <nav
+              className="lg:hidden py-4 pb-10 overflow-y-auto overscroll-contain"
+              style={{
+                borderTop: `1px solid ${theme.line}`,
+                maxHeight: `calc(100dvh - ${mobileMenuTopHeight}px)`,
+                WebkitOverflowScrolling: 'touch',
+              }}
+            >
               {navigationItems.map((item) => (
-                <div key={item.href} className="mb-3">
+                <div key={item.href} className="mb-2">
                   {/* Main Navigation Item */}
                   <Link
                     href={item.href}
-                    className="flex items-center px-5 py-3.5 font-semibold transition-all duration-200 mx-1"
+                    className="flex items-center px-5 py-3 font-semibold transition-all duration-200 mx-1"
                     style={{ color: theme.ink, background: '#fffdf8', border: `1px solid ${theme.line}`, borderLeft: `3px solid ${theme.brass}` }}
                     onClick={() => setMobileMenuOpen(false)}
                   >
