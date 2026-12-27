@@ -1,28 +1,198 @@
 'use client';
 
+import React, { useMemo, useRef, useState } from 'react';
 import { Card, CardBody, CardHeader } from '@/app/components/Card';
 import { DocumentItem } from '@/app/types/index';
 import { useAdmin } from '@/app/components/AdminContext';
-import { AdminFileButton } from '@/app/components/AdminMediaControls';
+import { AdminFileButton, AdminRemoveButton } from '@/app/components/AdminMediaControls';
+
+const NEW_CATEGORY_VALUE = '__new__';
 
 export default function DisclosureDocumentsClient({
   initialDocs,
 }: {
   initialDocs: DocumentItem[];
 }) {
-  const { isAdmin, getCms, saveCms } = useAdmin();
+  const { isAdmin, getCms, saveCms, uploadFile } = useAdmin();
   const docs = getCms<DocumentItem[]>('disclosure_docs', initialDocs).filter(
     (d) => d.id !== '15' && !d.title.toLowerCase().includes('fee structure')
   );
 
-  const documentsByCategory = docs.reduce((acc, doc) => {
-    if (!acc[doc.category]) acc[doc.category] = [];
-    acc[doc.category].push(doc);
-    return acc;
-  }, {} as Record<string, DocumentItem[]>);
+  const documentsByCategory = useMemo(
+    () =>
+      docs.reduce((acc, doc) => {
+        if (!acc[doc.category]) acc[doc.category] = [];
+        acc[doc.category].push(doc);
+        return acc;
+      }, {} as Record<string, DocumentItem[]>),
+    [docs]
+  );
+
+  const existingCategories = useMemo(
+    () => Object.keys(documentsByCategory),
+    [documentsByCategory]
+  );
+
+  const [newTitle, setNewTitle] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [customCategory, setCustomCategory] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [adding, setAdding] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const activeCategory = selectedCategory || existingCategories[0] || NEW_CATEGORY_VALUE;
+
+  const handleAddDocument = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const title = newTitle.trim();
+    const category =
+      activeCategory === NEW_CATEGORY_VALUE ? customCategory.trim() : activeCategory.trim();
+
+    if (!title) {
+      alert('Please enter a document title.');
+      return;
+    }
+    if (!category) {
+      alert('Please select or enter a category.');
+      return;
+    }
+    if (!selectedFile) {
+      alert('Please choose a PDF file to upload.');
+      return;
+    }
+
+    setAdding(true);
+    try {
+      const url = await uploadFile(selectedFile, 'pdf', 'rsk-disclosures');
+      if (!url) return;
+
+      const today = new Date().toISOString().slice(0, 10);
+      const newDoc: DocumentItem = {
+        id: `doc-${Date.now()}`,
+        title,
+        category,
+        fileUrl: url,
+        updatedAt: today,
+      };
+
+      const saved = await saveCms('disclosure_docs', [...docs, newDoc]);
+      if (saved) {
+        setNewTitle('');
+        setCustomCategory('');
+        setSelectedCategory(category);
+        setSelectedFile(null);
+        if (fileInputRef.current) fileInputRef.current.value = '';
+      }
+    } finally {
+      setAdding(false);
+    }
+  };
 
   return (
     <>
+      {isAdmin && (
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-cyan-100 rounded-lg flex items-center justify-center">
+                <svg className="w-5 h-5 text-cyan-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-gray-900">Add New Document</h3>
+                <p className="text-xs text-gray-500">Admin only — upload a new PDF document (max 1 MB)</p>
+              </div>
+            </div>
+          </CardHeader>
+          <CardBody>
+            <form onSubmit={handleAddDocument} className="grid md:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="doc-title" className="block text-sm font-medium text-gray-700 mb-1">
+                  Document Title
+                </label>
+                <input
+                  id="doc-title"
+                  type="text"
+                  value={newTitle}
+                  onChange={(e) => setNewTitle(e.target.value)}
+                  placeholder="e.g., Fire Safety Certificate 2026"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
+                  required
+                />
+              </div>
+
+              <div>
+                <label htmlFor="doc-category" className="block text-sm font-medium text-gray-700 mb-1">
+                  Category
+                </label>
+                <select
+                  id="doc-category"
+                  value={activeCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-600"
+                >
+                  {existingCategories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                  <option value={NEW_CATEGORY_VALUE}>+ New Category...</option>
+                </select>
+              </div>
+
+              {activeCategory === NEW_CATEGORY_VALUE && (
+                <div>
+                  <label htmlFor="doc-new-category" className="block text-sm font-medium text-gray-700 mb-1">
+                    New Category Name
+                  </label>
+                  <input
+                    id="doc-new-category"
+                    type="text"
+                    value={customCategory}
+                    onChange={(e) => setCustomCategory(e.target.value)}
+                    placeholder="e.g., Safety Certificates"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
+                    required
+                  />
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="doc-pdf" className="block text-sm font-medium text-gray-700 mb-1">
+                  PDF File
+                </label>
+                <input
+                  id="doc-pdf"
+                  ref={fileInputRef}
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] || null;
+                    setSelectedFile(file);
+                    if (file && !newTitle.trim()) {
+                      setNewTitle(file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim());
+                    }
+                  }}
+                  className="w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-cyan-50 file:text-cyan-800 hover:file:bg-cyan-100"
+                  required
+                />
+              </div>
+
+              <div className="md:col-span-2 flex justify-end">
+                <button
+                  type="submit"
+                  disabled={adding}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-cyan-700 hover:bg-cyan-800 text-white text-sm font-semibold rounded-lg disabled:opacity-60 cursor-pointer transition-colors"
+                >
+                  {adding ? 'Uploading...' : '+ Add Document'}
+                </button>
+              </div>
+            </form>
+          </CardBody>
+        </Card>
+      )}
+
       {Object.entries(documentsByCategory).map(([category, categoryDocs]) => (
         <Card key={category}>
           <CardHeader>
@@ -62,18 +232,27 @@ export default function DisclosureDocumentsClient({
                   </div>
                   <div className="flex items-center gap-2">
                     {isAdmin && (
-                      <AdminFileButton
-                        kind="pdf"
-                        folder="rsk-disclosures"
-                        label="Replace PDF"
-                        onUploaded={(url) => {
-                          const today = new Date().toISOString().slice(0, 10);
-                          const updated = docs.map((d) =>
-                            d.id === doc.id ? { ...d, fileUrl: url, updatedAt: today } : d
-                          );
-                          saveCms('disclosure_docs', updated);
-                        }}
-                      />
+                      <>
+                        <AdminFileButton
+                          kind="pdf"
+                          folder="rsk-disclosures"
+                          label="Replace PDF"
+                          onUploaded={(url) => {
+                            const today = new Date().toISOString().slice(0, 10);
+                            const updated = docs.map((d) =>
+                              d.id === doc.id ? { ...d, fileUrl: url, updatedAt: today } : d
+                            );
+                            saveCms('disclosure_docs', updated);
+                          }}
+                        />
+                        <AdminRemoveButton
+                          label="Delete"
+                          onRemove={() => {
+                            const updated = docs.filter((d) => d.id !== doc.id);
+                            saveCms('disclosure_docs', updated);
+                          }}
+                        />
+                      </>
                     )}
                     <a
                       href={doc.fileUrl}
