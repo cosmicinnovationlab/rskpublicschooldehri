@@ -212,13 +212,6 @@ export const mandatoryDocuments: DocumentItem[] = [
 
   // Financial Documents
   {
-    id: "15",
-    title: "Fee Structure 2026-27",
-    category: "Financial Documents",
-    fileUrl: "/mandatorydisclosures/FEE STRUCTURE 2026-27.pdf",
-    updatedAt: "2026-08-17"
-  },
-  {
     id: "16",
     title: "School FD Document",
     category: "Financial Documents",

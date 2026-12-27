@@ -40,12 +40,13 @@ const AdmissionPopup = dynamic(() => import('./AdmissionPopup'), { ssr: false })
 
 export default function HomeClientWidgets() {
   const [chatLoaded, setChatLoaded] = useState(false);
-  const [popupLoaded, setPopupLoaded] = useState(false);
+  const [popupLoaded, setPopupLoaded] = useState(true);
 
   useEffect(() => {
     const openPopup = () => setPopupLoaded(true);
     window.addEventListener('open-school-fit-quiz', openPopup);
     window.addEventListener('open-admission-popup', openPopup);
+
     return () => {
       window.removeEventListener('open-school-fit-quiz', openPopup);
       window.removeEventListener('open-admission-popup', openPopup);

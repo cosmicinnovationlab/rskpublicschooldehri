@@ -360,8 +360,8 @@ export default function ChatbotWidget({ defaultOpen = false }: { defaultOpen?: b
                         <span className="font-semibold" style={{ color: T.ink }}>
                           {isHi ? 'मासिक शुल्क:' : 'Monthly Fee:'}
                         </span>
-                        <span className="font-extrabold" style={{ color: T.sage }}>
-                          ₹{msg.feeData.monthlyFee.toLocaleString('en-IN')}/month
+                        <span className="font-extrabold text-right" style={{ color: T.sage }}>
+                          Approx. ₹{msg.feeData.monthlyFee.toLocaleString('en-IN')}/mo
                         </span>
                       </div>
 
@@ -373,9 +373,9 @@ export default function ChatbotWidget({ defaultOpen = false }: { defaultOpen?: b
                           </span>
                           <span className="text-[9px] block text-gray-500">{isHi ? '(एक बार)' : '(one time)'}</span>
                         </div>
-                        <span className="font-bold" style={{ color: T.brass }}>
+                        <span className="font-bold text-right" style={{ color: T.brass }}>
                           {msg.feeData.admissionCharge !== null
-                            ? `₹${msg.feeData.admissionCharge.toLocaleString('en-IN')}`
+                            ? `Approx. ₹${msg.feeData.admissionCharge.toLocaleString('en-IN')}`
                             : '—'}
                         </span>
                       </div>
@@ -388,8 +388,8 @@ export default function ChatbotWidget({ defaultOpen = false }: { defaultOpen?: b
                           </span>
                           <span className="text-[9px] block text-gray-500">{isHi ? '(वार्षिक)' : '(yearly)'}</span>
                         </div>
-                        <span className="font-bold" style={{ color: T.ink }}>
-                          ₹{msg.feeData.developmentCharge.toLocaleString('en-IN')}
+                        <span className="font-bold text-right" style={{ color: T.ink }}>
+                          Approx. ₹{msg.feeData.developmentCharge.toLocaleString('en-IN')}
                         </span>
                       </div>
 
@@ -398,8 +398,8 @@ export default function ChatbotWidget({ defaultOpen = false }: { defaultOpen?: b
                         <span className="font-semibold" style={{ color: T.ink }}>
                           {isHi ? 'विविध शुल्क:' : 'Miscellaneous Charge:'}
                         </span>
-                        <span className="font-bold" style={{ color: T.ink }}>
-                          ₹{msg.feeData.miscCharge.toLocaleString('en-IN')}
+                        <span className="font-bold text-right" style={{ color: T.ink }}>
+                          Approx. ₹{msg.feeData.miscCharge.toLocaleString('en-IN')}
                         </span>
                       </div>
 
@@ -416,12 +416,12 @@ export default function ChatbotWidget({ defaultOpen = false }: { defaultOpen?: b
 
                       <button
                         onClick={() => {
-                          const admText = msg.feeData?.admissionCharge !== null ? `₹${msg.feeData?.admissionCharge}` : 'N/A';
+                          const admText = msg.feeData?.admissionCharge !== null ? `Approx. ₹${msg.feeData?.admissionCharge}` : 'N/A';
                           const shareText = `Hi RSK Public School, I enquired for ${msg.classSelected} fees:\n` +
-                            `- Monthly Fee: ₹${msg.feeData?.monthlyFee}/month\n` +
+                            `- Monthly Fee: Approx. ₹${msg.feeData?.monthlyFee}/month\n` +
                             `- Admission Charge (One Time): ${admText}\n` +
-                            `- Development Charge (Yearly): ₹${msg.feeData?.developmentCharge}\n` +
-                            `- Miscellaneous Charge: ₹${msg.feeData?.miscCharge}`;
+                            `- Development Charge (Yearly): Approx. ₹${msg.feeData?.developmentCharge}\n` +
+                            `- Miscellaneous Charge: Approx. ₹${msg.feeData?.miscCharge}`;
                           window.open(
                             `https://wa.me/919631160967?text=${encodeURIComponent(shareText)}`,
                             '_blank'

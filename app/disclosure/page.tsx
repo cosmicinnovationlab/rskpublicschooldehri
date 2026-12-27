@@ -7,7 +7,7 @@ import { mandatoryDocuments, schoolInfo } from '@/app/lib/schoolData';
 
 export const metadata: Metadata = {
   title: "Mandatory Public Disclosure - CBSE Affiliation 331083",
-  description: "Official CBSE Mandatory Public Disclosure for RSK Public School, Bastipur, Dehri on Sone (Affiliation No. 331083, School Code 66831): certificates, fee structure, safety, and trust documents.",
+  description: "Official CBSE Mandatory Public Disclosure for RSK Public School, Bastipur, Dehri on Sone (Affiliation No. 331083, School Code 66831): certificates, safety, and trust documents.",
   alternates: { canonical: '/disclosure' },
 };
 

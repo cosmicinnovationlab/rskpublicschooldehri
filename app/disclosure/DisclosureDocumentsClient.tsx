@@ -11,7 +11,9 @@ export default function DisclosureDocumentsClient({
   initialDocs: DocumentItem[];
 }) {
   const { isAdmin, getCms, saveCms } = useAdmin();
-  const docs = getCms<DocumentItem[]>('disclosure_docs', initialDocs);
+  const docs = getCms<DocumentItem[]>('disclosure_docs', initialDocs).filter(
+    (d) => d.id !== '15' && !d.title.toLowerCase().includes('fee structure')
+  );
 
   const documentsByCategory = docs.reduce((acc, doc) => {
     if (!acc[doc.category]) acc[doc.category] = [];
