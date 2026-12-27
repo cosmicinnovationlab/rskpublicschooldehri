@@ -270,7 +270,7 @@ export default function Footer() {
                 <li><Link href="/admissions/process" className="rsk-footer-link inline-block">Process</Link></li>
                 <li><Link href="/admissions/fees" className="rsk-footer-link inline-block">Fee Structure</Link></li>
                 <li><Link href="/contact" className="rsk-footer-link inline-block">Enquiry</Link></li>
-                <li><Link href="/teachers#careers" className="rsk-footer-link inline-block">Teaching Jobs</Link></li>
+                <li><Link href="/teachers#careers" className="rsk-footer-link inline-block">Teaching Jobs and Careers at RSK</Link></li>
               </ul>
             </div>
 

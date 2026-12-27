@@ -316,6 +316,8 @@ export default function ContactPage() {
                             <option value="general">General Enquiry</option>
                             <option value="academic">Academic Information</option>
                             <option value="infrastructure">Infrastructure &amp; Facilities</option>
+                            <option value="teaching-job">Teaching Job</option>
+                            <option value="additional-staff">Additional Staff</option>
                             <option value="other">Other</option>
                           </select>
                         </div>
