@@ -284,11 +284,9 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* ── Right: carousel, framed like a register photograph ── */}
+            {/* ── Right: carousel ── */}
             <div className="lg:col-span-6 w-full">
-              <FramedPhoto tag="RSK Public School — Bastipur, Dehri">
-                <HeroCarousel />
-              </FramedPhoto>
+              <HeroCarousel />
             </div>
           </div>
 
